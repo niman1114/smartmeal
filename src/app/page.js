@@ -1,66 +1,87 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { saveStorageData, getStorageData } from '@/lib/storage';
 
 export default function Home() {
+  const router = useRouter();
+  const [recentDishes, setRecentDishes] = useState('');
+  const [ngIngredients, setNgIngredients] = useState('');
+  const [maxTime, setMaxTime] = useState('30');
+
+  useEffect(() => {
+    const data = getStorageData();
+    if (data.user_settings) {
+      setRecentDishes(data.user_settings.recent_dishes.join('、'));
+      setNgIngredients(data.user_settings.ng_ingredients.join('、'));
+      setMaxTime(data.user_settings.max_time || '30');
+    }
+  }, []);
+
+  const handleSave = () => {
+    if (!recentDishes.trim()) {
+      alert('最近作った料理を入力してください');
+      return;
+    }
+
+    const validDishes = recentDishes.split(/、|\n/).map(s => s.trim()).filter(Boolean);
+    const ngList = ngIngredients.split(/、|\n/).map(s => s.trim()).filter(Boolean);
+
+    saveStorageData({
+      user_settings: {
+        recent_dishes: validDishes,
+        ng_ingredients: ngList,
+        max_time: parseInt(maxTime),
+        api_key: '' // Cleared as it's now server-side
+      }
+    });
+
+    router.push('/plan');
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="container animate-fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '2rem' }}>
+      <div className="glass-card" style={{ width: '100%', maxWidth: '500px' }}>
+        <h1 style={{ fontSize: '2rem', fontWeight: 'bold', textAlign: 'center', marginBottom: '2rem', background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          スマートミール
+        </h1>
+
+        <div style={{ marginBottom: '1.5rem' }}>
+          <label className="label">最近作った料理 (3つ以上)</label>
+          <textarea
+            className="input"
+            rows={3}
+            placeholder="例: カレー、豚汁、ハンバーグ"
+            value={recentDishes}
+            onChange={(e) => setRecentDishes(e.target.value)}
+          />
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div style={{ marginBottom: '1.5rem' }}>
+          <label className="label">苦手な食材 (あれば)</label>
+          <input
+            className="input"
+            placeholder="例: パクチー、レバー"
+            value={ngIngredients}
+            onChange={(e) => setNgIngredients(e.target.value)}
+          />
         </div>
-      </main>
-    </div>
+
+        <div style={{ marginBottom: '2rem' }}>
+          <label className="label">調理時間の上限 (分)</label>
+          <input
+            type="number"
+            className="input"
+            value={maxTime}
+            onChange={(e) => setMaxTime(e.target.value)}
+          />
+        </div>
+
+        <button onClick={handleSave} className="btn btn-primary" style={{ width: '100%' }}>
+          献立を作成する
+        </button>
+      </div>
+    </main>
   );
 }
