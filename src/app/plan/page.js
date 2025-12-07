@@ -152,12 +152,24 @@ export default function PlanPage() {
         }
     };
 
-    const handleSelectAlternative = (alt) => {
-        setEditMain(alt.main);
-        setEditSide(alt.side);
-        if (alt.ingredients) {
-            setEditIngredients(alt.ingredients);
-        }
+    const handleSelectAndSave = (alt) => {
+        const newPlan = [...plan];
+        newPlan[editingIndex] = {
+            ...newPlan[editingIndex],
+            main: alt.main,
+            side: alt.side,
+            ingredients: alt.ingredients || [],
+            recipe_query: `${alt.main} レシピ`
+        };
+        setPlan(newPlan);
+
+        const data = getStorageData();
+        saveStorageData({
+            ...data,
+            history: { ...data.history, last_plan: newPlan }
+        });
+
+        closeEditModal();
     };
 
     const handleToShoppingList = () => {
@@ -301,6 +313,17 @@ export default function PlanPage() {
 
                             <div style={{ marginBottom: '1.5rem' }}>
                                 <button
+                                    onClick={handleSaveEdit}
+                                    className="btn btn-primary"
+                                    style={{ width: '100%' }}
+                                    disabled={saving}
+                                >
+                                    {saving ? '更新中...' : '決定'}
+                                </button>
+                            </div>
+
+                            <div style={{ marginBottom: '1.5rem' }}>
+                                <button
                                     onClick={handleGetAlternatives}
                                     className="btn btn-secondary"
                                     style={{ width: '100%', marginBottom: '0.5rem' }}
@@ -312,7 +335,7 @@ export default function PlanPage() {
                                 {alternatives.map((alt, i) => (
                                     <div
                                         key={i}
-                                        onClick={() => handleSelectAlternative(alt)}
+                                        onClick={() => handleSelectAndSave(alt)}
                                         style={{
                                             padding: '0.5rem',
                                             border: '1px solid hsl(var(--border))',
@@ -337,7 +360,7 @@ export default function PlanPage() {
                                             {recommendations.map((rec, i) => (
                                                 <button
                                                     key={i}
-                                                    onClick={() => handleSelectAlternative(rec)}
+                                                    onClick={() => handleSelectAndSave(rec)}
                                                     className="btn btn-secondary"
                                                     style={{
                                                         justifyContent: 'flex-start',
@@ -361,14 +384,6 @@ export default function PlanPage() {
                         <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem', flexShrink: 0 }}>
                             <button onClick={closeEditModal} className="btn btn-secondary" style={{ flex: 1 }}>
                                 キャンセル
-                            </button>
-                            <button
-                                onClick={handleSaveEdit}
-                                className="btn btn-primary"
-                                style={{ flex: 1 }}
-                                disabled={saving}
-                            >
-                                {saving ? '更新中...' : '決定'}
                             </button>
                         </div>
                     </div>

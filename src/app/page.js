@@ -9,6 +9,7 @@ export default function Home() {
   const [recentDishes, setRecentDishes] = useState('');
   const [ngIngredients, setNgIngredients] = useState('');
   const [maxTime, setMaxTime] = useState('30');
+  const [familySize, setFamilySize] = useState('2');
 
   useEffect(() => {
     const data = getStorageData();
@@ -16,6 +17,7 @@ export default function Home() {
       setRecentDishes(data.user_settings.recent_dishes.join('、'));
       setNgIngredients(data.user_settings.ng_ingredients.join('、'));
       setMaxTime(data.user_settings.max_time || '30');
+      setFamilySize(data.user_settings.family_size || '2');
     }
   }, []);
 
@@ -33,6 +35,7 @@ export default function Home() {
         recent_dishes: validDishes,
         ng_ingredients: ngList,
         max_time: parseInt(maxTime),
+        family_size: parseInt(familySize),
         api_key: '' // Cleared as it's now server-side
       }
     });
@@ -75,6 +78,17 @@ export default function Home() {
             className="input"
             value={maxTime}
             onChange={(e) => setMaxTime(e.target.value)}
+          />
+        </div>
+
+        <div style={{ marginBottom: '2rem' }}>
+          <label className="label">家族の人数 (人)</label>
+          <input
+            type="number"
+            className="input"
+            value={familySize}
+            onChange={(e) => setFamilySize(e.target.value)}
+            min="1"
           />
         </div>
 

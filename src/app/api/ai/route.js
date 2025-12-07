@@ -172,7 +172,7 @@ export async function POST(request) {
         const { type, data } = await request.json();
 
         // Get API key from environment variables
-        const apiKey = process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY;
+        const apiKey = process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
         if (!apiKey) {
             return NextResponse.json(
